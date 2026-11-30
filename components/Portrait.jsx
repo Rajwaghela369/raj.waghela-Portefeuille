@@ -1,10 +1,40 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { useLanguage } from "./LanguageContext";
+
+const copy = {
+  en: {
+    portrait: "Interactive portrait of Raj Waghela",
+    signal: "Portrait signal",
+    pause: "Pause portrait animation",
+    play: "Play portrait animation",
+    pauseTitle: "Pause motion",
+    playTitle: "Play motion",
+    alt: "Portrait of Raj Waghela wearing glasses",
+    mode: "RENDER MODE",
+    signalMode: "Signal",
+    photo: "Photo",
+  },
+  de: {
+    portrait: "Interaktives Porträt von Raj Waghela",
+    signal: "Porträtsignal",
+    pause: "Porträtanimation pausieren",
+    play: "Porträtanimation abspielen",
+    pauseTitle: "Bewegung pausieren",
+    playTitle: "Bewegung abspielen",
+    alt: "Porträt von Raj Waghela mit Brille",
+    mode: "DARSTELLUNG",
+    signalMode: "Signal",
+    photo: "Foto",
+  },
+};
 
 function getMotionDefault() {
   return !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 export default function Portrait() {
+  const { language } = useLanguage();
+  const t = copy[language];
   const canvasRef = useRef(null);
   const [mode, setMode] = useState("signal");
   const [motion, setMotion] = useState(false);
@@ -139,21 +169,21 @@ export default function Portrait() {
         "portrait " +
         (mode === "signal" && ready ? "signal-mode" : "photo-mode")
       }
-      aria-label="Interactive portrait of Raj Waghela"
+      aria-label={t.portrait}
     >
       <div className="scope">
         <span className="overline">
           <i className="pips" aria-hidden="true" />
-          Portrait signal
+          {t.signal}
         </span>
         <button
           className="iconbtn"
           onClick={toggle}
           disabled={mode === "photo"}
           aria-label={
-            motion ? "Pause portrait animation" : "Play portrait animation"
+            motion ? t.pause : t.play
           }
-          title={motion ? "Pause motion" : "Play motion"}
+          title={motion ? t.pauseTitle : t.playTitle}
         >
           {motion ? "Ⅱ" : "▷"}
         </button>
@@ -163,14 +193,14 @@ export default function Portrait() {
         <img
           className="photo"
           src="/raj.png"
-          alt="Portrait of Raj Waghela wearing glasses"
+          alt={t.alt}
         />
         <canvas id="signal" ref={canvasRef} aria-hidden="true" />
         <div className="reticle tl" />
         <div className="reticle br" />
       </div>
       <figcaption>
-        <span>RENDER MODE</span>
+        <span>{t.mode}</span>
         <div className="switch">
           {["signal", "photo"].map((m) => (
             <button
@@ -178,7 +208,7 @@ export default function Portrait() {
               onClick={() => changeMode(m)}
               aria-pressed={mode === m}
             >
-              {m === "signal" ? "Signal" : "Photo"}
+              {m === "signal" ? t.signalMode : t.photo}
             </button>
           ))}
         </div>

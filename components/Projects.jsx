@@ -1,7 +1,9 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { useLanguage } from "./LanguageContext";
 
-const projects = [
+const projectSets = {
+  en: [
   {
     id: "cognideal",
     type: "Sales intelligence",
@@ -14,9 +16,7 @@ const projects = [
     result:
       "Unsupported claims are rejected. A person approves a proposed task before it is created.",
     links: [
-      ["Try the sample", "#lab"],
-      ["Backend", "https://github.com/Rajwaghela369/Cognideal-backend"],
-      ["Frontend", "https://github.com/Rajwaghela369/Cognideal-frontend"],
+      ["Live project", "https://cognideal-ai.raj-waghela.de/"],
     ],
   },
   {
@@ -43,7 +43,59 @@ const projects = [
     result: "The application serves 10–20 users at ECOVIS KSO.",
     links: [],
   },
-];
+  ],
+  de: [
+    {
+      id: "cognideal",
+      type: "Sales Intelligence",
+      name: "CogniDeal",
+      summary: "Von Meeting-Transkripten zu belegbaren nächsten Schritten.",
+      problem: "Vertriebsteams müssen erkennen, welche Zusagen in einem Meeting tatsächlich gemacht wurden.",
+      design: "Ein 13-stufiger LangGraph-Workflow extrahiert Aussagen und prüft sie anhand von Transkriptpassagen oder CRM-Datensätzen. Sechs Modellrollen übernehmen Aufgaben wie Extraktion, Validierung und Zusammenfassung.",
+      result: "Nicht belegte Aussagen werden verworfen. Eine Person bestätigt eine vorgeschlagene Aufgabe, bevor sie erstellt wird.",
+      links: [
+        ["Live-Projekt", "https://cognideal-ai.raj-waghela.de/"],
+      ],
+    },
+    {
+      id: "scanapp",
+      type: "Dokumentenverarbeitung",
+      name: "ScanApp",
+      summary: "Rechnungsrouting mit einer Prüfwarteschlange für unsichere Fälle.",
+      problem: "Berater mussten große Stapel gescannter Rechnungen nach Mandant und Dokumenttyp trennen.",
+      design: "Regeln und LLM-Agenten klassifizieren jeden Scan. Ein Konfidenzwert leitet unsichere Dokumente an einen menschlichen Prüfer weiter. Das Modell läuft auf der Unternehmensinfrastruktur.",
+      result: "Die Verarbeitung eines 200-seitigen Stapels sank von 30 auf 15 Minuten.",
+      links: [],
+    },
+    {
+      id: "contractloft",
+      type: "Vertragsprozesse",
+      name: "ContractLoft",
+      summary: "Vertragsdaten, Berechnungen und Reporting in einem Arbeitsbereich.",
+      problem: "Berater benötigten eine praktische Lösung, um Informationen und Verpflichtungen über mehrere Verträge hinweg zu verfolgen.",
+      design: "Ein Agent extrahiert Vertragsfelder. Deterministische Regeln validieren die Daten und berechnen abgeleitete Werte. Ein Assistent beantwortet Fragen, erstellt Excel-Berichte und verfolgt Aufgaben.",
+      result: "Die Anwendung unterstützt 10–20 Nutzer bei ECOVIS KSO.",
+      links: [],
+    },
+  ],
+};
+
+const ui = {
+  en: {
+    inspect: "Inspect system",
+    close: "Close system notes",
+    problem: "Problem",
+    design: "System design",
+    outcome: "Outcome",
+  },
+  de: {
+    inspect: "System ansehen",
+    close: "Systemdetails schließen",
+    problem: "Problem",
+    design: "Systemdesign",
+    outcome: "Ergebnis",
+  },
+};
 function Art({ index }) {
   const ref = useRef(null);
   useEffect(() => {
@@ -167,24 +219,28 @@ function Art({ index }) {
   );
 }
 export default function Projects() {
-  const [active, setActive] = useState(null);
+  const { language } = useLanguage();
+  const projects = projectSets[language];
+  const t = ui[language];
+  const [activeId, setActive] = useState(null);
+  const active = projects.find((project) => project.id === activeId) || null;
   const dialog = useRef(null);
   useEffect(() => {
-    if (active) dialog.current.showModal();
+    if (active && !dialog.current.open) dialog.current.showModal();
   }, [active]);
   const close = () => dialog.current.close();
   return (
     <>
       <div className="casegrid">
         {projects.map((p, i) => (
-          <button className="case" onClick={() => setActive(p)} key={p.id}>
+          <button className="case" onClick={() => setActive(p.id)} key={p.id}>
             <Art index={i} />
             <span className="casebody">
               <span className="overline">{p.type}</span>
               <strong>{p.name}</strong>
               <span className="caseinfo">{p.summary}</span>
               <span className="inspect">
-                Inspect system <b>＋</b>
+                {t.inspect} <b>＋</b>
               </span>
             </span>
           </button>
@@ -214,7 +270,7 @@ export default function Projects() {
               <button
                 className="iconbtn"
                 onClick={close}
-                aria-label="Close system notes"
+                aria-label={t.close}
               >
                 ×
               </button>
@@ -224,9 +280,9 @@ export default function Projects() {
               <span className="period">.</span>
             </h2>
             {[
-              ["Problem", active.problem],
-              ["System design", active.design],
-              ["Outcome", active.result],
+              [t.problem, active.problem],
+              [t.design, active.design],
+              [t.outcome, active.result],
             ].map(([label, value]) => (
               <div className="noterow" key={label}>
                 <h3>{label}</h3>
@@ -235,7 +291,7 @@ export default function Projects() {
             ))}
             <div className="dialoglinks">
               {active.links.map(([label, url]) => (
-                <a key={label} href={url} onClick={close}>
+                <a key={label} href={url} target="_blank" rel="noreferrer" onClick={close}>
                   {label}
                 </a>
               ))}
